@@ -1,24 +1,33 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"strconv"
 	"strings"
 )
 
+type RatesData struct {
+    Base  string             `json:"base"`
+    Rates map[string]float64 `json:"rates"`
+}
+
 func main() {
-	rates := map[string]float64{
-		"USD": 0.1895,
-		"EUR": 0.1628,
-		"JPY": 29.809,
-		"GBP": 0.142, 
-		"AUD": 0.2691,
-		"CHF": 0.146, 
+	data, err := os.ReadFile("rates.json")
+	if err != nil{
+		fmt.Println("Erro ao ler o rates.json:", err)
+		return
 	}
-	
+
+	var ratesData RatesData
+	err = json.Unmarshal(data, &ratesData)
+	if err != nil{
+		fmt.Println("Erro ao parsear JSON:", err)
+	}
+
 	if len(os.Args) < 3 {
-		fmt.Println("Uso: ./convert [valor] [moeda]")
+		fmt.Println("Uso: ./convert.exe [valor] [moeda]")
 		return
 	}
 
@@ -29,7 +38,7 @@ func main() {
 	}
 	moeda := strings.ToUpper(os.Args[2])
 
-	taxa, existe := rates[moeda]
+	taxa, existe := ratesData.Rates[moeda]
 
 	if !existe {
 		fmt.Println("Moeda não suportada:", moeda)
